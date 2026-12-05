@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
+import QRCode from "qrcode";
 import { socket } from "../lib/socket.js";
 import { SERVER_URL } from "../lib/api.js";
 import { ROUND_TYPE_LABELS, FAST_TRACK_LABEL } from "../lib/roundTypes.js";
@@ -191,6 +192,24 @@ export default function PresentationScreen() {
     return () => clearTimeout(t);
   }, [phase, reveal]);
 
+  // QR code for the lobby screen — encodes the join page with the room code
+  // pre-filled, so players can scan straight into the room.
+  const joinLink = `${window.location.origin}/join/${code}`;
+  const [qrDataUrl, setQrDataUrl] = useState("");
+  useEffect(() => {
+    let cancelled = false;
+    QRCode.toDataURL(joinLink, { margin: 1, width: 360, color: { dark: "#1b1640", light: "#ffffff" } })
+      .then((url) => {
+        if (!cancelled) setQrDataUrl(url);
+      })
+      .catch(() => {
+        if (!cancelled) setQrDataUrl("");
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [joinLink]);
+
   if (joinError) {
     return (
       <div className="screen center">
@@ -226,10 +245,20 @@ export default function PresentationScreen() {
         <div className="present-center">
           <h1 className="present-brand">⚡ Too Quick To Cheat</h1>
           <p className="present-eyebrow">{roundName || "Waiting for the host to pick a round..."}</p>
-          <p className="present-label">Join at</p>
-          <p className="present-join-url">{window.location.origin}/join</p>
-          <p className="present-label">Room code</p>
-          <div className="present-code">{code}</div>
+          <div className="present-lobby-row">
+            {qrDataUrl && (
+              <div className="present-qr">
+                <img src={qrDataUrl} alt={`QR code to join room ${code}`} />
+                <p className="present-qr-hint">Scan to join</p>
+              </div>
+            )}
+            <div className="present-lobby-text">
+              <p className="present-label">Join at</p>
+              <p className="present-join-url">{window.location.origin}/join</p>
+              <p className="present-label">Room code</p>
+              <div className="present-code">{code}</div>
+            </div>
+          </div>
           <p className="present-label">{players.length} player{players.length === 1 ? "" : "s"} joined</p>
           <div className="present-chip-list">
             {players.map((p) => (

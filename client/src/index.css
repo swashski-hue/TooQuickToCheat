@@ -1715,6 +1715,41 @@ body:has(.presentation-screen) {
   color: var(--pa-navy);
 }
 
+.present-lobby-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 48px;
+  flex-wrap: wrap;
+}
+
+.present-lobby-text {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.present-qr {
+  background: #ffffff;
+  padding: 16px;
+  border-radius: 12px;
+  text-align: center;
+  box-shadow: 0 6px 18px rgba(27, 22, 64, 0.15);
+}
+
+.present-qr img {
+  display: block;
+  width: 240px;
+  height: 240px;
+}
+
+.present-qr-hint {
+  color: #534d6b;
+  font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+  font-size: 1.1rem;
+  margin: 8px 0 0;
+}
+
 .present-code {
   font-size: 7rem;
   letter-spacing: 0.15em;
